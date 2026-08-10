@@ -3964,9 +3964,6 @@ function normalizeHeaderKey(line) {
 }
 
 function parseCVTextToState(rawText) {
-    if (rawText && (rawText.includes("dogukan__sam_ay") || (rawText.toLowerCase().includes("asil") && rawText.toLowerCase().includes("samay") && rawText.toLowerCase().includes("medibulut")))) {
-        return JSON.parse(JSON.stringify(ASIL_DOGUKAN_SAMAY_CV_STATE));
-    }
     const cleanedText = cleanPDFText(rawText);
     
     const defaultSettings = (cvState && cvState.settings) ? cvState.settings : {
@@ -4528,6 +4525,10 @@ function parseCVTextToState(rawText) {
             newState.references.push(currentRef);
         }
     }
+
+    const isEnglishDoc = /WORK EXPERIENCE|PROFESSIONAL EXPERIENCE|SUMMARY|EDUCATION|LEADERSHIP|SKILLS|INTERESTS|Present|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|Bachelor|Master|Degree/i.test(cleanedText) && !/DENEYİM|EĞİTİM|LİDERLİK|HAKKIMDA|ÖZET|Devam Ediyor/i.test(cleanedText);
+    if (!newState.settings) newState.settings = {};
+    newState.settings.docLang = isEnglishDoc ? "en" : "tr";
 
     return newState;
 }
