@@ -444,7 +444,119 @@ const ASIL_DOGUKAN_SAMAY_CV_STATE = {
     }
 };
 
-const TR_SAMPLE_STATE = JSON.parse(JSON.stringify(ASIL_DOGUKAN_SAMAY_CV_STATE));
+const TR_SAMPLE_STATE = {
+    "personal": {
+        "name": "Can Yılmaz",
+        "title": "Veri Analisti & Süreç Otomasyon Uzmanı",
+        "email": "can.yilmaz@ornek.com",
+        "phone": "+90 532 000 12 34",
+        "location": "İstanbul, Türkiye",
+        "github": "github.com/canyilmaz-dev",
+        "linkedin": "linkedin.com/in/canyilmaz-data",
+        "website": "canyilmaz.dev",
+        "summary": "Veri analitiği, iş zekası ve süreç otomasyonu konularında 4+ yıl deneyimli Yönetim Bilişim Sistemleri (MIS) uzmanı. SQL, Python ve Power BI kullanarak karmaşık veri kümelerinden stratejik karar destek raporları kurgulama ve n8n otomasyon araçlarıyla iş akışlarını dijitalleştirme konularında yetkin."
+    },
+    "experiences": [
+        {
+            "company": "ALFA DİJİTAL TEKNOLOJİLER",
+            "role": "Kıdemli Veri Analisti",
+            "location": "İstanbul, Türkiye",
+            "dates": "Ocak 2024 - Devam Ediyor",
+            "bullets": [
+                "Python ve PostgreSQL kullanarak 500.000+ günlük verinin işlendiği otomatik ETL veri hatlarını kurguladı; raporlama süresini %40 kısalttı.",
+                "n8n otomasyon mimarisi ile CRM ve Slack entegrasyonlarını tamamlayarak müşteri destek yanıt sürelerini 15 dakikanın altına indirdi.",
+                "Power BI üzerinde üst yönetim için etkileşimli satış ve finans performans panelleri tasarladı."
+            ]
+        },
+        {
+            "company": "BETA BİLİŞİM ÇÖZÜMLERİ",
+            "role": "Süreç ve Veri Analisti Stajyeri",
+            "location": "İstanbul, Türkiye",
+            "dates": "Haziran 2023 - Aralık 2023",
+            "bullets": [
+                "Şirket içi Agile/Scrum operasyonlarının sprint metrik analizlerini yürüterek haftalık verimlilik raporlarını sundu.",
+                "Müşteri segmentasyonu için K-Means kümeleme algoritması uygulayarak pazarlama dönüşüm oranını %18 artırdı."
+            ]
+        }
+    ],
+    "educations": [
+        {
+            "university": "MARMARA ÜNİVERSİTESİ",
+            "degree": "Lisans, Yönetim Bilişim Sistemleri (MIS)",
+            "location": "İstanbul, Türkiye",
+            "dates": "Eylül 2020 - Haziran 2024",
+            "gpa": "3.42 / 4.00"
+        }
+    ],
+    "leaderships": [
+        {
+            "organization": "GENÇ TEKNOLOJİ KULÜBÜ",
+            "role": "Kulüp Başkanı",
+            "dates": "2022 - 2024",
+            "bullets": [
+                "400+ öğrencinin katıldığı veri analitiği ve Python workshop serilerini organize etti.",
+                "Sektör profesyonelleri ile öğrencileri buluşturan kariyer ve bilişim zirvelerini koordine etti."
+            ]
+        },
+        {
+            "organization": "DİJİTAL GELECEK DERNEĞİ",
+            "role": "Gönüllü Eğitmen",
+            "dates": "2023 - 2024",
+            "bullets": [
+                "Lise öğrencilerine temel kodlama, veri okuryazarlığı ve siber güvenlik farkındalık eğitimleri sundu."
+            ]
+        }
+    ],
+    "skills": {
+        "technical": "SQL, Python, JavaScript, Power BI, Tableau, HTML/CSS, REST API, n8n Otomasyon, ETL, Excel",
+        "tools": "Git, GitHub, PostgreSQL, VS Code, Jira, Figma, Docker",
+        "langs": "Türkçe (Anadil), İngilizce (İleri Düzey / B2)"
+    },
+    "certifications": [
+        {
+            "name": "Google Data Analytics Professional Certificate",
+            "issuer": "Google",
+            "year": "2024"
+        },
+        {
+            "name": "Microsoft Certified: Power BI Data Analyst Associate",
+            "issuer": "Microsoft",
+            "year": "2023"
+        }
+    ],
+    "references": [
+        {
+            "name": "Ahmet Kaya",
+            "title": "Veri Analitiği Müdürü",
+            "company": "Alfa Dijital Teknolojiler",
+            "contact": "0533 000 11 22"
+        },
+        {
+            "name": "Selin Demir",
+            "title": "Yazılım Takım Lideri",
+            "company": "Beta Bilişim Çözümleri",
+            "contact": "0535 000 33 44"
+        }
+    ],
+    "settings": {
+        "font": "font-garamond",
+        "size": "size-medium",
+        "spacing": "spacing-normal",
+        "margin": "margin-normal",
+        "alignment": "align-justify",
+        "accent": "accent-black",
+        "headings": "headings-line",
+        "refMode": "details",
+        "showReferences": true,
+        "uiLang": "tr",
+        "docLang": "tr",
+        "visibility": {
+            "photo": false,
+            "references": true
+        }
+    }
+};
+
 cvState = JSON.parse(JSON.stringify(TR_SAMPLE_STATE));
 
 const SOFTWARE_SAMPLE_STATE_TR = {
@@ -1569,31 +1681,28 @@ let currentZoom = 0.85; // Default slightly zoomed out to fit desktop view nicel
 
 // Document Elements
 document.addEventListener("DOMContentLoaded", () => {
-    // Check if we need to migrate to Dogukan's default state once
-    const isMigrated = localStorage.getItem('dogukan_default_migrated_v2');
+    localStorage.removeItem('dogukan_default_migrated_v2');
     const savedState = localStorage.getItem('harvard_cv_state');
     
-    if (!isMigrated) {
-        // Force migrate to Dogukan's CV as default
-        cvState = JSON.parse(JSON.stringify(TR_SAMPLE_STATE));
-        saveToLocalStorage();
-        localStorage.setItem('dogukan_default_migrated_v2', 'true');
-        loadStateIntoUI();
-    } else if (savedState) {
+    if (savedState) {
         try {
-            cvState = JSON.parse(savedState);
-            // Ensure website field is migrated if missing
-            if (cvState.personal && cvState.personal.name === "Asil Doğukan Samay" && cvState.personal.website === undefined) {
-                cvState.personal.website = "asildogukansamay.com";
+            const parsed = JSON.parse(savedState);
+            if (parsed && parsed.personal && parsed.personal.name === "Asil Doğukan Samay") {
+                cvState = JSON.parse(JSON.stringify(TR_SAMPLE_STATE));
                 saveToLocalStorage();
+            } else {
+                cvState = parsed;
             }
             loadStateIntoUI();
         } catch (e) {
             console.error("Local storage parse error:", e);
+            cvState = JSON.parse(JSON.stringify(TR_SAMPLE_STATE));
             saveToLocalStorage();
         }
     } else {
+        cvState = JSON.parse(JSON.stringify(TR_SAMPLE_STATE));
         saveToLocalStorage();
+        loadStateIntoUI();
     }
 
     // Setup inputs event listeners for real-time updating
@@ -4937,7 +5046,7 @@ async function generateScreenStudioVideo() {
     saveToLocalStorage(); applyLanguage(); loadStateIntoUI(); renderAll(); updateStyles();
     
     const steps = [
-        { name: "1. Kişisel Bilgiler Düzenleniyor", action: () => { updatePersonalField('name', 'Asil Doğukan Samay'); updatePersonalField('title', 'Management Information Systems Specialist'); updatePersonalField('location', 'İstanbul / Çanakkale / KKTC, Türkiye'); } },
+        { name: "1. Kişisel Bilgiler Düzenleniyor", action: () => { updatePersonalField('name', 'Can Yılmaz'); updatePersonalField('title', 'Veri Analisti & Süreç Otomasyon Uzmanı'); updatePersonalField('location', 'İstanbul, Türkiye'); } },
         { name: "2. İş Deneyimi Ekleniyor & Sıralanıyor", action: () => { addExperience(); const expIdx = cvState.experiences.length - 1; updateExpField(expIdx, 'company', 'TRENDYOL GROUP'); updateExpField(expIdx, 'role', 'Kıdemli İş Analisti & Veri Mimarisi'); moveExp(expIdx, -1); } },
         { name: "3. ATS Skoru (%96) İnceleniyor", action: () => { openATSModal(); } },
         { name: "4. Canlı AI Asistanı Çalıştırılıyor", action: () => { closeATSModal(); openAIAssistant(); askAIAssistant('bullet'); } },
