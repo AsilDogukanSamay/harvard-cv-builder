@@ -2392,9 +2392,34 @@ function injectPDFEmbeddedStateMeta() {
     }
 }
 
+let _originalDocTitle = null;
+
+function preparePrintDocumentTitle() {
+    if (typeof document === 'undefined') return;
+    if (_originalDocTitle === null) {
+        _originalDocTitle = document.title || 'CVSOM - Editor';
+    }
+    const candidateName = (cvState && cvState.personal && cvState.personal.name)
+        ? cvState.personal.name.trim()
+        : '';
+    document.title = candidateName ? `${candidateName} - CV` : 'CV';
+}
+
+function restorePrintDocumentTitle() {
+    if (typeof document === 'undefined') return;
+    if (_originalDocTitle !== null) {
+        document.title = _originalDocTitle;
+        _originalDocTitle = null;
+    }
+}
+
 if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
     window.addEventListener('beforeprint', () => {
         injectPDFEmbeddedStateMeta();
+        preparePrintDocumentTitle();
+    });
+    window.addEventListener('afterprint', () => {
+        restorePrintDocumentTitle();
     });
 }
 
@@ -2528,7 +2553,9 @@ function printCV() {
     if (typeof injectPDFEmbeddedStateMeta === 'function') {
         injectPDFEmbeddedStateMeta();
     }
+    preparePrintDocumentTitle();
     window.print();
+    setTimeout(restorePrintDocumentTitle, 500);
 }
 
 function resetData() {
