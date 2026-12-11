@@ -1681,18 +1681,17 @@ let currentZoom = 0.85; // Default slightly zoomed out to fit desktop view nicel
 
 // Document Elements
 document.addEventListener("DOMContentLoaded", () => {
-    localStorage.removeItem('dogukan_default_migrated_v2');
+    const legacyMigrationFlag = localStorage.getItem('dogukan_default_migrated_v2');
     const savedState = localStorage.getItem('harvard_cv_state');
     
-    if (savedState) {
+    if (legacyMigrationFlag) {
+        localStorage.removeItem('dogukan_default_migrated_v2');
+        cvState = JSON.parse(JSON.stringify(TR_SAMPLE_STATE));
+        saveToLocalStorage();
+        loadStateIntoUI();
+    } else if (savedState) {
         try {
-            const parsed = JSON.parse(savedState);
-            if (parsed && parsed.personal && parsed.personal.name === "Asil Doğukan Samay") {
-                cvState = JSON.parse(JSON.stringify(TR_SAMPLE_STATE));
-                saveToLocalStorage();
-            } else {
-                cvState = parsed;
-            }
+            cvState = JSON.parse(savedState);
             loadStateIntoUI();
         } catch (e) {
             console.error("Local storage parse error:", e);
