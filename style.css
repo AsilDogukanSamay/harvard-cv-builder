@@ -460,6 +460,7 @@ body {
    THE REAL PRINTED CV PAPER COMPONENT (.cv-page)
 ------------------------------------------------------------- */
 .cv-page {
+    position: relative;
     background-color: #ffffff;
     color: #000000;
     width: 210mm ;          /* Letter Width */
@@ -1382,6 +1383,27 @@ input[type="checkbox"] {
     color: #444444 !important;
     font-size: 0.9em !important;
     line-height: 1.35 !important;
+}
+
+/* Invisible embedded PDF state metadata — zero visible pixels (PDF /ca 0) and zero layout height */
+#cvsom-pdf-meta {
+    position: absolute !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 1px !important;
+    line-height: 1px !important;
+    color: transparent !important;
+    background: transparent !important;
+    border: none !important;
+    pointer-events: none !important;
+    user-select: none !important;
+    word-break: break-all !important;
+    overflow-wrap: anywhere !important;
+    white-space: normal !important;
 }
 
 

@@ -2380,9 +2380,10 @@ function injectPDFEmbeddedStateMeta() {
     if (!metaEl) {
         metaEl = document.createElement('div');
         metaEl.id = 'cvsom-pdf-meta';
-        metaEl.style.cssText = 'position: static; display: block; width: 100%; max-width: 100%; font-size: 1px; line-height: 1px; color: #ffffff; pointer-events: none; word-break: break-all; overflow-wrap: anywhere; white-space: normal;';
+        metaEl.setAttribute('aria-hidden', 'true');
         previewContainer.appendChild(metaEl);
     }
+    metaEl.style.cssText = 'position: absolute; bottom: 0; left: 0; right: 0; width: 100%; margin: 0; padding: 0; font-size: 1px; line-height: 1px; color: transparent; background: transparent; border: none; pointer-events: none; user-select: none; word-break: break-all; overflow-wrap: anywhere; white-space: normal;';
     try {
         const jsonStr = JSON.stringify(cvState);
         const encoded = btoa(encodeURIComponent(jsonStr));
@@ -2390,6 +2391,12 @@ function injectPDFEmbeddedStateMeta() {
     } catch (e) {
         console.warn("Failed to encode PDF meta state", e);
     }
+}
+
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('beforeprint', () => {
+        injectPDFEmbeddedStateMeta();
+    });
 }
 
 function renderAll() {
@@ -2519,6 +2526,9 @@ function toggleReferencesVisibility(checked) {
 }
 
 function printCV() {
+    if (typeof injectPDFEmbeddedStateMeta === 'function') {
+        injectPDFEmbeddedStateMeta();
+    }
     window.print();
 }
 
@@ -3592,6 +3602,9 @@ function saveToLocalStorage() {
     }
     localStorage.setItem('harvard_cv_state', JSON.stringify(cvState));
     showSaveStatusIndicator();
+    if (typeof injectPDFEmbeddedStateMeta === 'function') {
+        injectPDFEmbeddedStateMeta();
+    }
     if (typeof calculateATSScore === 'function') {
         calculateATSScore();
     }
@@ -3949,7 +3962,16 @@ async function extractTextFromPDF(arrayBuffer) {
         fullText += pageLines.join("\n") + "\n";
     }
     
-    return cleanPDFText(fullText);
+    // Preserve raw embedded CVSOM metadata before cleanPDFText mutates Base64 casing/spacing
+    const rawMetaMatch = fullText.match(/CVSOM[_\s]+STATE[_\s]+META[_\s]+BEGIN:([\s\S]*?):CVSOM[_\s]+STATE[_\s]+META[_\s]+END/);
+    let preservedMeta = "";
+    if (rawMetaMatch && rawMetaMatch[1]) {
+        const cleanB64 = rawMetaMatch[1].replace(/\s+/g, '');
+        preservedMeta = `\nCVSOM_STATE_META_BEGIN:${cleanB64}:CVSOM_STATE_META_END`;
+        fullText = fullText.replace(rawMetaMatch[0], '');
+    }
+    
+    return cleanPDFText(fullText) + preservedMeta;
 }
 
 function normalizeHeaderKey(line) {
@@ -4563,10 +4585,11 @@ async function processPDFImport(file) {
         }
         
         // 1. Instant 100% Zero-Shift restoration for CVSOM generated PDFs
-        const metaMatch = extractedText.match(/CVSOM_STATE_META_BEGIN:(.*?):CVSOM_STATE_META_END/);
+        const metaMatch = extractedText.match(/CVSOM[_\s]+STATE[_\s]+META[_\s]+BEGIN:([\s\S]*?):CVSOM[_\s]+STATE[_\s]+META[_\s]+END/);
         if (metaMatch && metaMatch[1]) {
             try {
-                const jsonStr = decodeURIComponent(atob(metaMatch[1].trim()));
+                const cleanB64 = metaMatch[1].replace(/\s+/g, '');
+                const jsonStr = decodeURIComponent(atob(cleanB64));
                 const parsedData = JSON.parse(jsonStr);
                 if (parsedData && (parsedData.personal || parsedData.experiences)) {
                     cvState = parsedData;
@@ -4584,11 +4607,12 @@ async function processPDFImport(file) {
         }
 
         // 2. High-precision heuristic & AI enhanced parser for external PDFs
-        let parsedState = parseCVTextToState(extractedText);
+        const textForParsing = extractedText.replace(/CVSOM[_\s]+STATE[_\s]+META[_\s]+BEGIN:[\s\S]*?:CVSOM[_\s]+STATE[_\s]+META[_\s]+END/g, '').trim();
+        let parsedState = parseCVTextToState(textForParsing);
         const userKey = (typeof localStorage !== 'undefined') ? (localStorage.getItem('cvsom_ai_api_key') || "") : "";
         if (userKey) {
             try {
-                parsedState = await parseCVTextWithAI(extractedText, userKey);
+                parsedState = await parseCVTextWithAI(textForParsing, userKey);
             } catch (aiErr) {
                 console.warn("AI extraction fallback to standard parser:", aiErr);
             }
